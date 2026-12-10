@@ -6,15 +6,16 @@ spring:
     name: insurance
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/medical_insurance?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 123456
+    url: ${DB_URL:jdbc:mysql://localhost:3306/medical_insurance?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    # 本地默认值仅用于开发；生产用 DB_PASSWORD 覆盖
+    password: ${DB_PASSWORD:123456}
   data:
     redis:
-      host: localhost
-      port: 6379
-      database: 0
-      password:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      password: ${REDIS_PASSWORD:}
       timeout: 5000ms
       lettuce:
         pool:
@@ -28,10 +29,10 @@ spring:
       add-mappings: false
 
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
     publisher-confirm-type: correlated
     publisher-returns: true
     listener:
@@ -48,14 +49,16 @@ mybatis-plus:
   type-aliases-package: com.xxj.insurance.domain.po
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 走 slf4j：StdOutImpl 会把 SQL 与参数（含病历正文）直接打到标准输出
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
   global-config:
     db-config:
       id-type: assign_id
 
 jwt:
-  secret: mireimbursement-jwt-secret-key-2024
-  expiration: 86400000
+  # 生产必须用 JWT_SECRET 覆盖；该默认值只用于本地开发
+  secret: ${JWT_SECRET:dev-only-change-me-mireimbursement-jwt-secret}
+  expiration: ${JWT_EXPIRATION:86400000}
 
 logging:
   level:
