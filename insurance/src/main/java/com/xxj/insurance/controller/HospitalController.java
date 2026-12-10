@@ -12,7 +12,7 @@ import com.xxj.insurance.service.IHospitalService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 医院管理 Controller - 处理医院注册、查询等业务

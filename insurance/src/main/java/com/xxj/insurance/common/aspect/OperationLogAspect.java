@@ -28,8 +28,8 @@ public class OperationLogAspect {
         String operation = operationLog.value();
         String method = joinPoint.getSignature().toShortString();
         String argsJson = JSON.toJSONString(Arrays.stream(joinPoint.getArgs())
-                .filter(a -> !(a instanceof javax.servlet.http.HttpServletRequest)
-                        && !(a instanceof javax.servlet.http.HttpServletResponse)).toArray());
+                .filter(a -> !(a instanceof jakarta.servlet.http.HttpServletRequest)
+                        && !(a instanceof jakarta.servlet.http.HttpServletResponse)).toArray());
 
         long start = System.currentTimeMillis();
         String resultSummary = "成功";

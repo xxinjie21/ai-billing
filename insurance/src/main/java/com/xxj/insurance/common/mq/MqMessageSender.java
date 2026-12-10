@@ -51,23 +51,23 @@ public class MqMessageSender {
         outbox.setCreateTime(LocalDateTime.now());
         outboxMapper.insert(outbox);
 
-        // Confirm 回调
+        // Confirm 回调（Spring 6：CompletableFuture.whenComplete，不再有 addCallback）
         CorrelationData correlationData = new CorrelationData(messageId);
-        correlationData.getFuture().addCallback(new ListenableFutureCallback<CorrelationData.Confirm>() {
-            @Override
-            public void onSuccess(CorrelationData.Confirm confirm) {
-                outbox.setStatus(confirm.isAck() ? 1 : 2);
-                if (!confirm.isAck()) { outbox.setErrorMsg(confirm.getReason()); }
-                outbox.setUpdateTime(LocalDateTime.now());
-                outboxMapper.updateById(outbox);
-                log.info("MQ Confirm: messageId={}, ack={}", messageId, confirm.isAck());
-            }
-            @Override
-            public void onFailure(Throwable ex) {
-                outbox.setStatus(2); outbox.setErrorMsg(ex.getMessage());
-                outbox.setUpdateTime(LocalDateTime.now()); outboxMapper.updateById(outbox);
+        correlationData.getFuture().whenComplete((confirm, ex) -> {
+            if (ex != null) {
+                outbox.setStatus(2);
+                outbox.setErrorMsg(ex.getMessage());
                 log.error("MQ Confirm异常: messageId={}", messageId, ex);
+            } else if (confirm != null && confirm.isAck()) {
+                outbox.setStatus(1);
+                log.info("MQ Confirm: messageId={}, ack=true", messageId);
+            } else {
+                outbox.setStatus(2);
+                outbox.setErrorMsg(confirm == null ? "unknown" : confirm.getReason());
+                log.info("MQ Confirm: messageId={}, ack=false", messageId);
             }
+            outbox.setUpdateTime(LocalDateTime.now());
+            outboxMapper.updateById(outbox);
         });
 
         // 投递

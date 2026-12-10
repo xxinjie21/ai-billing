@@ -2,7 +2,7 @@ package com.xxj.insurance.domain.dto;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 支付 DTO（使用账户余额支付）
