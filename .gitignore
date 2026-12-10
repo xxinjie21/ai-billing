@@ -1,7 +1,8 @@
 # IDE 配置文件
 .idea/
 .vscode/
-.github/
+.github/*
+!.github/workflows/
 
 
 # 编译产物
