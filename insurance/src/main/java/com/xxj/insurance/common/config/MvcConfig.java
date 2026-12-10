@@ -43,7 +43,12 @@ public class MvcConfig implements WebMvcConfigurer {
                         "/user/login",
                         "/user/sign",
                         "/hospital/sign",
-                        "/error"
+                        "/error",
+                        // OpenAPI / Swagger UI 不需要登录
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/webjars/**"
                 );
     }
 
