@@ -1,6 +1,7 @@
 package com.xxj.insurance.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.xxj.insurance.common.settlement.SettlementCalculator;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xxj.insurance.common.constants.RedisConstants;
@@ -217,107 +218,29 @@ public class SettleServiceImpl extends ServiceImpl<SettleMapper, Settle> impleme
             }
         }
 
-        // ---- 报销规则引擎计算 ----
-
-        BigDecimal totalAmount = BigDecimal.ZERO;
-        BigDecimal catBSelfPayTotal = BigDecimal.ZERO; // 乙类先自付总额
-        BigDecimal totalA = BigDecimal.ZERO;  // 甲类总额
-        BigDecimal totalC = BigDecimal.ZERO;  // 自费类总额
-
-        for (Fee fee : feeList) {
-            if (fee.getTotal() == null) {
-                continue;
-            }
-            totalAmount = totalAmount.add(fee.getTotal());
-
-            // 乙类药先自付 category_b_self_ratio，剩余进入报销计算
-            if (fee.getType() != null && fee.getType() == 2) {
-                BigDecimal selfPart = fee.getTotal().multiply(rule.getCategoryBSelfRatio());
-                catBSelfPayTotal = catBSelfPayTotal.add(selfPart);
-            }
-            if (fee.getType() != null && fee.getType() == 1) {
-                totalA = totalA.add(fee.getTotal());
-            }
-            if (fee.getType() != null && fee.getType() == 3) {
-                totalC = totalC.add(fee.getTotal());
-            }
-        }
-
-        // 可报销基数 = 总费用 - 乙类先自付 - 自费类
-        BigDecimal reimbursableBase = totalAmount.subtract(catBSelfPayTotal).subtract(totalC);
-
-        // 起付线计算（年度累计维度）
+        // ---- 报销规则引擎计算（纯函数，单测见 SettlementCalculatorTest）----
         int currentYear = LocalDateTime.now().getYear();
         YearAccumulate accumulate = getOrCreateYearAccumulate(visit.getUserId(), currentYear);
-        BigDecimal deductibleRemaining = rule.getDeductible().subtract(accumulate.getDeductibleUsed());
-        if (deductibleRemaining.compareTo(BigDecimal.ZERO) < 0) {
-            deductibleRemaining = BigDecimal.ZERO;
-        }
+        List<SettlementCalculator.FeeAmount> feeAmounts = feeList.stream()
+                .map(f -> new SettlementCalculator.FeeAmount(f.getType(), f.getTotal()))
+                .toList();
+        SettlementCalculator.Outcome outcome = SettlementCalculator.calculate(
+                feeAmounts,
+                new SettlementCalculator.Rule(rule.getCategoryBSelfRatio(), rule.getDeductible(),
+                        rule.getReimburseRatio(), rule.getAnnualCap()),
+                new SettlementCalculator.Accumulate(accumulate.getDeductibleUsed(),
+                        accumulate.getPoolingTotal()),
+                patient.getPersonalAccountBalance(),
+                patient.getMedicalAssistance() != null && patient.getMedicalAssistance() == 1);
 
-        // 实际本次可报销金额 = max(0, 可报销基数 - 剩余起付线)
-        BigDecimal actualReimbursable = reimbursableBase.subtract(deductibleRemaining);
-        if (actualReimbursable.compareTo(BigDecimal.ZERO) < 0) {
-            actualReimbursable = BigDecimal.ZERO;
-        }
-
-        // 统筹支付 = 实际可报销金额 × 报销比例
-        BigDecimal poolingPay = actualReimbursable.multiply(rule.getReimburseRatio());
-
-        // 封顶线校验
-        BigDecimal capRemaining = rule.getAnnualCap().subtract(accumulate.getPoolingTotal());
-        if (poolingPay.compareTo(capRemaining) > 0) {
-            poolingPay = capRemaining;
-        }
-        if (poolingPay.compareTo(BigDecimal.ZERO) < 0) {
-            poolingPay = BigDecimal.ZERO;
-        }
-        poolingPay = poolingPay.setScale(2, RoundingMode.HALF_UP);
-
-        // 实际消耗的起付线 = min(剩余起付线, 可报销基数)
-        BigDecimal deductibleConsumed = reimbursableBase.compareTo(deductibleRemaining) < 0
-                ? reimbursableBase : deductibleRemaining;
-        if (deductibleConsumed.compareTo(BigDecimal.ZERO) < 0) {
-            deductibleConsumed = BigDecimal.ZERO;
-        }
-        deductibleConsumed = deductibleConsumed.setScale(2, RoundingMode.HALF_UP);
-
-        // 个人账户支付：优先使用个人账户余额
-        BigDecimal selfPayTotal = totalAmount.subtract(poolingPay).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal accountBalance = patient.getPersonalAccountBalance() != null
-                ? patient.getPersonalAccountBalance() : BigDecimal.ZERO;
-        BigDecimal accountPay = selfPayTotal.compareTo(accountBalance) <= 0
-                ? selfPayTotal : accountBalance;
-        accountPay = accountPay.setScale(2, RoundingMode.HALF_UP);
-        BigDecimal cashPay = selfPayTotal.subtract(accountPay).setScale(2, RoundingMode.HALF_UP);
-
-        // ---- 大病保险二次报销 ----
-        BigDecimal catastrophicPay = BigDecimal.ZERO;
-        if (capRemaining.compareTo(BigDecimal.ZERO) <= 0) {
-            // 基本医保封顶线已用完，进入大病保险
-            BigDecimal catastrophicRatio = new BigDecimal("0.60");
-            BigDecimal catastrophicCap = new BigDecimal("300000.00");
-            BigDecimal catastrophicRemaining = catastrophicCap.subtract(accumulate.getPoolingTotal());
-            if (catastrophicRemaining.compareTo(BigDecimal.ZERO) <= 0) {
-                catastrophicRemaining = BigDecimal.ZERO;
-            }
-            BigDecimal catastrophicCalc = cashPay.multiply(catastrophicRatio);
-            catastrophicPay = catastrophicCalc.compareTo(catastrophicRemaining) > 0
-                    ? catastrophicRemaining : catastrophicCalc;
-            catastrophicPay = catastrophicPay.setScale(2, RoundingMode.HALF_UP);
-            cashPay = cashPay.subtract(catastrophicPay).setScale(2, RoundingMode.HALF_UP);
-        }
-
-        // ---- 医疗救助 ----
-        BigDecimal assistancePay = BigDecimal.ZERO;
-        if (patient.getMedicalAssistance() != null && patient.getMedicalAssistance() == 1
-                && cashPay.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal assistanceRatio = new BigDecimal("0.70");
-            BigDecimal assistanceCap = new BigDecimal("10000.00");
-            BigDecimal assistanceCalc = cashPay.multiply(assistanceRatio);
-            assistancePay = assistanceCalc.compareTo(assistanceCap) > 0 ? assistanceCap : assistanceCalc;
-            assistancePay = assistancePay.setScale(2, RoundingMode.HALF_UP);
-            cashPay = cashPay.subtract(assistancePay).setScale(2, RoundingMode.HALF_UP);
-        }
+        BigDecimal totalAmount = outcome.totalAmount();
+        BigDecimal poolingPay = outcome.poolingPay();
+        BigDecimal deductibleConsumed = outcome.deductibleConsumed();
+        BigDecimal selfPayTotal = outcome.selfPayTotal();
+        BigDecimal accountPay = outcome.accountPay();
+        BigDecimal cashPay = outcome.cashPay();
+        BigDecimal catastrophicPay = outcome.catastrophicPay();
+        BigDecimal assistancePay = outcome.assistancePay();
 
         // 更新年度累计（统筹+大病合并计入）
         accumulate.setDeductibleUsed(accumulate.getDeductibleUsed().add(deductibleConsumed));
