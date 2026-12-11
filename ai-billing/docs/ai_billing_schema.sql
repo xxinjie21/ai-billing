@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS `user` (
     `insurance_no` VARCHAR(32) DEFAULT NULL COMMENT '医保个人编号(仅患者)',
     `insurance_city` VARCHAR(32) DEFAULT NULL COMMENT '参保地(仅患者)',
     `personal_account_balance` DECIMAL(12,2) DEFAULT 0.00 COMMENT '医保个人账户余额',
+    `medical_assistance` TINYINT DEFAULT 0 COMMENT '医疗救助标记：0-否 1-是',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_id_card` (`id_card`),
