@@ -3,10 +3,10 @@ server:
 
 spring:
   application:
-    name: insurance
+    name: ai-billing
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: ${DB_URL:jdbc:mysql://localhost:3306/medical_insurance?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ai_billing?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
     username: ${DB_USERNAME:root}
     # 本地默认值仅用于开发；生产用 DB_PASSWORD 覆盖
     password: ${DB_PASSWORD:123456}
@@ -46,7 +46,7 @@ spring:
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
-  type-aliases-package: com.xxj.insurance.domain.po
+  type-aliases-package: com.xxj.aibilling.domain.po
   configuration:
     map-underscore-to-camel-case: true
     # 走 slf4j：StdOutImpl 会把 SQL 与参数（含病历正文）直接打到标准输出
@@ -62,4 +62,4 @@ jwt:
 
 logging:
   level:
-    com.xxj.insurance: debug
+    com.xxj.aibilling: debug

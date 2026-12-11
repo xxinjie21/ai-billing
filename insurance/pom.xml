@@ -11,8 +11,10 @@
 
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.xxj</groupId>
-    <artifactId>insurance</artifactId>
+    <artifactId>ai-billing</artifactId>
     <version>1.0.0</version>
+    <name>ai-billing</name>
+    <description>AI 用量与成本治理台</description>
 
     <properties>
         <java.version>21</java.version>

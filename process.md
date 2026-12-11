@@ -489,7 +489,7 @@
 |------|------|------|
 | 依赖 | `pom.xml` | 新增 `spring-boot-starter-amqp` |
 | 配置 | `application.yml` | 新增 spring.rabbitmq 配置：publisher-confirm=correlated / manual ACK / 3次重试 |
-| 启动类 | `InsuranceApplication.java` | 加 @EnableScheduling |
+| 启动类 | `AiBillingApplication.java` | 加 @EnableScheduling |
 | DDL | `int.sql` | 新增 `mq_outbox` 表（UK: message_id） |
 | PO | `MqOutbox.java` | **新增**：messageId/exchange/routingKey/payload/status/retryCount/errorMsg |
 | Mapper | `MqOutboxMapper.java` | **新增** |
