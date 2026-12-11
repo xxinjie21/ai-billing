@@ -67,6 +67,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Flyway 数据库迁移（版本由 Spring Boot BOM 管理） -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+
         <!-- JWT 0.12：api 编译期，impl/jackson 运行期 -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
