@@ -32,4 +32,21 @@ public class AsyncConfig {
         log.info("异步线程池 visitAsyncExecutor 初始化完成");
         return executor;
     }
+
+    @Bean("aiUsageExecutor")
+    public Executor aiUsageExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        // 计量是旁路：并发不用大，但队列要能扛住突发调用，满了丢弃而不是阻塞业务线程
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(1000);
+        executor.setKeepAliveSeconds(60);
+        executor.setThreadNamePrefix("ai-usage-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.DiscardPolicy());
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(5);
+        executor.initialize();
+        log.info("异步线程池 aiUsageExecutor 初始化完成");
+        return executor;
+    }
 }

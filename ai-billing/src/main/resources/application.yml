@@ -60,6 +60,31 @@ jwt:
   secret: ${JWT_SECRET:dev-only-change-me-mireimbursement-jwt-secret}
   expiration: ${JWT_EXPIRATION:86400000}
 
+# AI 用量与成本治理
+ai:
+  billing:
+    # SDK 接入开关：@AiMetered 切面是否真正上报（本地调试可关）
+    metered-enabled: ${AI_METERED_ENABLED:true}
+    # 模型单价（每 1000 token 的元价）。调用方只传 token，cost 由服务端按此计算，
+    # 避免调用方自报金额不可信。未匹配的模型用 default 兜底。
+    pricing:
+      default:
+        prompt: 0.0100
+        completion: 0.0300
+      models:
+        gpt-4o:
+          prompt: 0.0175
+          completion: 0.0700
+        deepseek-chat:
+          prompt: 0.0010
+          completion: 0.0020
+        qwen-max:
+          prompt: 0.0024
+          completion: 0.0096
+        ollama:
+          prompt: 0
+          completion: 0
+
 logging:
   level:
     com.xxj.aibilling: debug

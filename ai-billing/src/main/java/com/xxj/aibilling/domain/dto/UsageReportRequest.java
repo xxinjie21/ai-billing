@@ -35,7 +35,10 @@ public class UsageReportRequest {
     @PositiveOrZero(message = "completionTokens 不能小于 0")
     private Integer completionTokens;
 
-    @NotNull(message = "cost 不能为空")
+    /**
+     * 调用成本。**可空**：为空时服务端按「模型单价 × token」计算，
+     * 避免调用方自报金额不可信；显式传入时以传入值为准（兼容旧调用方）。
+     */
     @DecimalMin(value = "0.0", inclusive = true, message = "cost 不能小于 0")
     private BigDecimal cost;
 

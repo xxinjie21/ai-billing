@@ -5,6 +5,7 @@ import com.xxj.aibilling.domain.dto.UsageReportRequest;
 import com.xxj.aibilling.domain.po.AiUsage;
 import com.xxj.aibilling.mapper.AiUsageDailyMapper;
 import com.xxj.aibilling.mapper.AiUsageMapper;
+import com.xxj.aibilling.sdk.AiBillingProperties;
 import com.xxj.aibilling.service.IUsageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -28,10 +30,17 @@ public class UsageServiceImpl implements IUsageService {
 
     private final AiUsageMapper aiUsageMapper;
     private final AiUsageDailyMapper aiUsageDailyMapper;
+    private final AiBillingProperties billingProperties;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result report(UsageReportRequest req) {
+        // 金额口径：调用方显式传了就用传的（兼容旧接入）；没传则由服务端按
+        // 「模型单价 × token」计算，避免调用方自报金额不可信。
+        BigDecimal cost = req.getCost() != null
+                ? req.getCost()
+                : billingProperties.costOf(req.getModel(), req.getPromptTokens(), req.getCompletionTokens());
+
         AiUsage usage = new AiUsage();
         usage.setRequestId(req.getRequestId());
         usage.setDeptId(req.getDeptId());
@@ -40,7 +49,7 @@ public class UsageServiceImpl implements IUsageService {
         usage.setModel(req.getModel());
         usage.setPromptTokens(req.getPromptTokens());
         usage.setCompletionTokens(req.getCompletionTokens());
-        usage.setCost(req.getCost());
+        usage.setCost(cost);
         usage.setCreatedAt(LocalDateTime.now());
 
         try {
@@ -53,9 +62,9 @@ public class UsageServiceImpl implements IUsageService {
 
         // upsert 日聚合：calls+1、tokens 累加、cost 累加（uk_daily 唯一索引保证行唯一）
         Long tokens = Long.valueOf(req.getPromptTokens() + req.getCompletionTokens());
-        aiUsageDailyMapper.upsertDaily(LocalDate.now(), req.getDeptId(), req.getFeature(), tokens, req.getCost());
+        aiUsageDailyMapper.upsertDaily(LocalDate.now(), req.getDeptId(), req.getFeature(), tokens, cost);
 
-        log.info("AI 用量上报成功，requestId={}，id={}，cost={}", req.getRequestId(), usage.getId(), req.getCost());
+        log.info("AI 用量上报成功，requestId={}，id={}，cost={}", req.getRequestId(), usage.getId(), cost);
         return Result.ok(usage.getId());
     }
 }
