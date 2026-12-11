@@ -78,6 +78,10 @@ docker exec windows-mysql mysql -uroot -p123456 -e "CREATE DATABASE IF NOT EXIST
 docker cp ai-billing/docs/ai_billing_schema.sql windows-mysql:/tmp/schema.sql
 docker exec windows-mysql sh -c 'mysql -uroot -p123456 --default-character-set=utf8mb4 ai_billing < /tmp/schema.sql'
 
+# 1.1 可选：导入演示数据（管理员 13900000000 / admin123，3 条额度，6 天日聚合）
+docker cp ai-billing/docs/ai_billing_demo_data.sql windows-mysql:/tmp/demo.sql
+docker exec windows-mysql sh -c 'mysql -uroot -p123456 --default-character-set=utf8mb4 ai_billing < /tmp/demo.sql'
+
 # 2. 后端（JDK 21）
 cd ai-billing
 $env:JAVA_HOME='F:\jdk21'
