@@ -10,11 +10,9 @@ import com.xxj.aibilling.common.utils.JwtUtil;
 import com.xxj.aibilling.domain.dto.UserLoginDTO;
 import com.xxj.aibilling.common.constants.AccountConstants;
 import com.xxj.aibilling.domain.dto.UserRegisterDTO;
-import com.xxj.aibilling.domain.po.Hospital;
 import com.xxj.aibilling.domain.po.User;
 import com.xxj.aibilling.domain.vo.UserLoginVO;
 import com.xxj.aibilling.domain.vo.UserRegisterVO;
-import com.xxj.aibilling.mapper.HospitalMapper;
 import com.xxj.aibilling.mapper.UserMapper;
 import com.xxj.aibilling.service.IUserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -43,7 +41,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     private final StringRedisTemplate redisTemplate;
     private final JwtUtil jwtUtil;
     private final PasswordEncoder passwordEncoder;
-    private final HospitalMapper hospitalMapper;
 
     // 用户登录：校验 → 查用户 → 兼容旧MD5 → 发token → 缓存角色
     @Override
@@ -99,24 +96,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         redisTemplate.opsForValue().set("login:token:" + token, user.getId().toString(), RedisConstants.LOGIN_USER_TTL, TimeUnit.SECONDS);
         redisTemplate.opsForValue().set("login:role:" + user.getId(), user.getRole().toString(), RedisConstants.LOGIN_USER_TTL, TimeUnit.SECONDS);
 
-        // 7. 如果是医院角色，保存 hospitalId
-        if (Role.HOSPITAL.getCode().equals(user.getRole()) && user.getHospitalId() != null) {
-            redisTemplate.opsForValue().set("login:hospitalId:" + user.getId(), user.getHospitalId().toString(), RedisConstants.LOGIN_USER_TTL, TimeUnit.SECONDS);
-        }
-
         // 8. 返回（身份证号脱敏）
         UserLoginVO vo = new UserLoginVO();
         vo.setUserId(user.getId());
         vo.setName(user.getName());
         vo.setRole(user.getRole());
         vo.setHospitalId(user.getHospitalId());
-        // 查询医院名称
-        if (user.getHospitalId() != null) {
-            Hospital hospital = hospitalMapper.selectById(user.getHospitalId());
-            if (hospital != null) {
-                vo.setHospitalName(hospital.getName());
-            }
-        }
         vo.setToken(token);
         vo.setIdCard(maskIdCard(user.getIdCard()));
 
@@ -160,27 +145,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             if (this.count(idCardWrapper) > 0) {
                 return Result.fail("该身份证号已注册");
             }
-        }
-
-        // 医院角色必须提供医院注册手机号和密码进行验证
-        if (role == 2) {
-            if (StrUtil.isBlank(hospitalPhone) || StrUtil.isBlank(hospitalPassword)) {
-                return Result.fail("医院角色必须填写医院注册手机号和密码");
-            }
-            LambdaQueryWrapper<Hospital> hospitalWrapper = new LambdaQueryWrapper<>();
-            hospitalWrapper.eq(Hospital::getPhone, hospitalPhone);
-            Hospital hospital = hospitalMapper.selectOne(hospitalWrapper);
-            if (hospital == null) {
-                return Result.fail("医院不存在，请检查手机号或在医保局注册医院");
-            }
-            // 验证医院密码，确保注册者属于该医院，防止冒名
-            if (!passwordEncoder.matches(hospitalPassword, hospital.getPassword())) {
-                return Result.fail("医院密码错误");
-            }
-            if (hospital.getStatus() != 1) {
-                return Result.fail("该医院尚未通过审批，无法注册");
-            }
-            hospitalId = hospital.getId();
         }
 
         // 构建用户（BCrypt 加密密码）

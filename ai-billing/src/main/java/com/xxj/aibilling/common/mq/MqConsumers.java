@@ -3,7 +3,6 @@ package com.xxj.aibilling.common.mq;
 import com.alibaba.fastjson.JSON;
 import com.rabbitmq.client.Channel;
 import com.xxj.aibilling.common.config.RabbitMQConfig;
-import com.xxj.aibilling.service.ISettleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
@@ -14,7 +13,8 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * MQ 消息消费者：手动ACK + 幂等去重
+ * MQ 消息消费者：手动ACK + 幂等去重。
+ * 原依赖 ISettleService 做结算归档，随结算域删除已移除；保留消费框架与幂等。
  */
 @Slf4j
 @Component
@@ -22,7 +22,6 @@ import java.util.Map;
 public class MqConsumers {
 
     private final MqIdempotentHelper idempotentHelper;
-    private final ISettleService settleService;
 
     @RabbitListener(queues = RabbitMQConfig.QUEUE_OUTPATIENT)
     public void onOutpatientSettle(Message message, Channel channel) throws IOException {

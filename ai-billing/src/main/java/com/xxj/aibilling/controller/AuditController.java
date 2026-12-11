@@ -1,30 +1,22 @@
 package com.xxj.aibilling.controller;
 
-import com.xxj.aibilling.common.annotation.OperationLog;
-import com.xxj.aibilling.common.annotation.Permission;
 import com.xxj.aibilling.common.domain.Result;
-import com.xxj.aibilling.common.enums.Role;
-import com.xxj.aibilling.domain.po.Settle;
-import com.xxj.aibilling.service.IAuditService;
-import com.xxj.aibilling.service.ISettleService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 审计控制器（精简版）。
+ * 原 auditSettle 依赖结算域（Settle/ISettleService），随保险域删除已移除。
+ * 保留本类作为审计模块入口，后续可基于 operation_log 表扩展审计查询。
+ */
 @RestController
 @RequestMapping("/audit")
-@RequiredArgsConstructor
-@Permission({Role.MEDICAL, Role.ADMIN})
 public class AuditController {
 
-    private final IAuditService auditService;
-    private final ISettleService settleService;
-
-    /** 审核单笔结算单，返回问题列表 */
-    @OperationLog("审核结算单")
-    @GetMapping("/settle/{settleId}")
-    public Result auditSettle(@PathVariable Long settleId) {
-        Settle settle = settleService.getById(settleId);
-        if (settle == null) return Result.fail("结算单不存在");
-        return Result.ok(auditService.auditSettle(settle));
+    // 审计状态/健康检查，不依赖任何已删除的业务表
+    @GetMapping("/ping")
+    public Result ping() {
+        return Result.ok("audit module ready");
     }
 }

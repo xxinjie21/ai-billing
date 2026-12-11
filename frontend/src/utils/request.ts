@@ -19,7 +19,7 @@ const service: AxiosInstance = axios.create({
 })
 
 // 不需要 token 的白名单接口（精确匹配，避免 /user/login/xxx 误匹配）
-const WHITE_LIST = ['/user/login', '/user/sign', '/hospital/sign']
+const WHITE_LIST = ['/user/login', '/user/sign']
 
 function isWhiteListed(url: string): boolean {
   return WHITE_LIST.some(path => url === path || url.startsWith(path + '?'))
