@@ -3,12 +3,12 @@
 -- ----------------------------
 -- 1. 创建数据库（不存在则创建）
 -- ----------------------------
-CREATE DATABASE IF NOT EXISTS `medical_insurance`
+CREATE DATABASE IF NOT EXISTS `ai_billing`
 DEFAULT CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
 -- 使用该数据库
-USE `medical_insurance`;
+USE `ai_billing`;
 
 -- 1. 医院表
 DROP TABLE IF EXISTS `hospital`;

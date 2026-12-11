@@ -9,7 +9,7 @@ services:
       - "3306:3306"
     volumes:
       - ./insurance/docs/int.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-      - insurance_mysql_data:/var/lib/mysql
+      - ai_billing_mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p123456"]
       interval: 10s
@@ -29,10 +29,12 @@ services:
 
   app:
     build: ./insurance
+    image: ai-billing:latest
+    container_name: ai-billing-app
     ports:
       - "8080:8080"
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/medical_insurance?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      DB_URL: jdbc:mysql://mysql:3306/ai_billing?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       DB_USERNAME: root
       DB_PASSWORD: "123456"
       REDIS_HOST: redis
@@ -47,4 +49,4 @@ services:
         condition: service_started
 
 volumes:
-  insurance_mysql_data:
+  ai_billing_mysql_data:
