@@ -1,52 +1,23 @@
-# 本地一键起：MySQL + Redis + RabbitMQ + 应用
+# 默认方案：复用本机已有的中间件容器（windows-mysql:3306 / windows-redis:6379 /
+# windows-rabbitmq:5672），避免端口冲突。
+#
+# 没有这些容器时，用 standalone 覆盖文件（见 docker-compose.standalone.yml）。
+#
 # 用法：docker compose up -d --build
 services:
-  mysql:
-    image: mysql:8.0
-    environment:
-      MYSQL_ROOT_PASSWORD: "123456"
-    ports:
-      - "3306:3306"
-    volumes:
-      - ./insurance/docs/int.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-      - ai_billing_mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p123456"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
-  rabbitmq:
-    image: rabbitmq:3-management
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-
   app:
     build: ./insurance
     image: ai-billing:latest
     container_name: ai-billing-app
     ports:
       - "8080:8080"
+    # 容器里访问宿主机上的中间件
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/ai_billing?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      DB_URL: jdbc:mysql://host.docker.internal:3306/ai_billing?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       DB_USERNAME: root
       DB_PASSWORD: "123456"
-      REDIS_HOST: redis
-      RABBITMQ_HOST: rabbitmq
+      REDIS_HOST: host.docker.internal
+      RABBITMQ_HOST: host.docker.internal
       JWT_SECRET: local-compose-only-change-me
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_started
-      rabbitmq:
-        condition: service_started
-
-volumes:
-  ai_billing_mysql_data:
