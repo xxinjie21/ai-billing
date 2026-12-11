@@ -6,20 +6,57 @@ on:
   pull_request:
 
 jobs:
-  test:
+  backend:
+    name: 后端测试（JDK 21 + MySQL + Redis）
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: insurance
+        working-directory: ai-billing
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
           cache-dependency-path: ai-billing/pom.xml
+
+      # 集成测试需要真实 MySQL/Redis：与本地 windows-mysql / windows-redis 同参数
+      - name: Start MySQL
+        run: |
+          docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql:8.0
+          for i in $(seq 1 60); do
+            docker exec mysql mysqladmin ping -h localhost -uroot -p123456 --silent && break
+            sleep 2
+          done
+          docker exec mysql mysql -uroot -p123456 -e "CREATE DATABASE IF NOT EXISTS ai_billing DEFAULT CHARACTER SET utf8mb4;"
+          docker cp docs/ai_billing_schema.sql mysql:/tmp/schema.sql
+          docker exec mysql sh -c 'mysql -uroot -p123456 --default-character-set=utf8mb4 ai_billing < /tmp/schema.sql'
+
+      - name: Start Redis
+        run: docker run -d --name redis -p 6379:6379 redis:7 redis-server --requirepass 123456
+
       - name: Make Maven wrapper executable
         run: chmod +x mvnw
+
       - name: Build and test
-        run: ./mvnw -B verify
+        run: ./mvnw -B test
+
+  frontend:
+    name: 前端构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
