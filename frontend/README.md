@@ -1,4 +1,4 @@
-# 医保核销系统 - Vue 3 前端
+# ai-billing - Vue 3 前端
 
 基于 Vue 3 + TypeScript + Element Plus 的现代化前端项目。
 
@@ -143,7 +143,7 @@ proxy: {
 
 ```env
 VITE_API_BASE_URL=/api
-VITE_APP_TITLE=医保核销系统
+VITE_APP_TITLE=ai-billing
 ```
 
 ## 📝 编码规范

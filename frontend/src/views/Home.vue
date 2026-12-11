@@ -2,8 +2,8 @@
   <div class="home-container">
     <el-card class="welcome-card">
       <div class="welcome-content">
-        <h1>欢迎使用医保核销系统</h1>
-        <p class="subtitle">Medical Insurance Reimbursement System</p>
+        <h1>欢迎使用 ai-billing</h1>
+        <p class="subtitle">AI Usage &amp; Cost Governance Platform</p>
 
         <el-row :gutter="24" class="stat-cards">
           <el-col :span="8" v-if="isHospital">

@@ -5,7 +5,7 @@
         <div class="header-content">
           <div class="logo">
             <el-icon :size="28" color="#667eea"><FirstAidKit /></el-icon>
-            <span>医保核销系统</span>
+            <span>ai-billing</span>
           </div>
 
           <div class="header-right">

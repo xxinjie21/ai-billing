@@ -1,4 +1,4 @@
-# 医保核销系统
+# ai-billing
 
 <div align="center">
 
@@ -12,7 +12,7 @@
 ![Vue 3](https://img.shields.io/badge/Vue-3-42b883.svg?style=flat-square&logo=vue.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg?style=flat-square&logo=typescript)
 
-**面向医疗机构的医保费用结算中台，覆盖门诊就诊、医保结算、批次申报、基金拨付、住院管理全流程数字化**
+**AI 用量与成本治理台**
 
 [核心特性](#-核心特性) • [技术栈](#-技术栈) • [快速开始](#-快速开始) • [API 接口](#-api-接口) • [数据库设计](#-数据库设计) • [项目结构](#-项目结构)
 
@@ -22,7 +22,7 @@
 
 ## 项目介绍
 
-本项目是一个 **医保核销系统**，面向医疗机构的医保费用结算中台，覆盖门诊就诊结算、医保批次申报、财政基金拨付全流程数字化。包含 Spring Boot 后端 + Vue 3 前端，共 **20 个 Controller、55 个 API 接口、27 张数据库表**。
+本项目是 **ai-billing（AI 用量与成本治理台）**，用于治理 AI 用量与成本。当前代码库仍保留迁移前的医保核销业务模块，将在后续阶段逐步替换。包含 Spring Boot 后端 + Vue 3 前端。
 
 ### 系统角色
 
@@ -137,7 +137,7 @@ cd insurance
 ### 3. 初始化数据库
 
 ```bash
-mysql -u root -p medical_insurance < insurance/docs/int.sql
+mysql -u root -p ai_billing < insurance/docs/int.sql
 ```
 
 ### 4. 修改配置
@@ -147,7 +147,7 @@ mysql -u root -p medical_insurance < insurance/docs/int.sql
 ```yaml
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/medical_insurance?useUnicode=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/ai_billing?useUnicode=true&serverTimezone=Asia/Shanghai
     username: root
     password: 123456
   data:
@@ -384,8 +384,8 @@ insurance/
 │   └── package.json                  # Vue 3.4 + Element Plus 2.5 + Pinia 2.1
 ├── insurance/                         # Spring Boot 后端
 │   ├── docs/int.sql                  # 27 张表建表 + 种子数据
-│   └── src/main/java/com/xxj/insurance/
-│       ├── InsuranceApplication.java  # @EnableScheduling
+│   └── src/main/java/com/xxj/aibilling/
+│       ├── AiBillingApplication.java  # @EnableScheduling
 │       ├── common/
 │       │   ├── annotation/            # @Permission, @OperationLog
 │       │   ├── aspect/               # OperationLogAspect（AOP 日志）

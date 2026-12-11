@@ -1,7 +1,7 @@
 {
-  "name": "insurance-frontend",
+  "name": "ai-billing-frontend",
   "version": "1.0.0",
-  "description": "医保核销系统前端 - Vue 3 + Element Plus",
+  "description": "AI 用量与成本治理台前端 - Vue 3 + Element Plus",
   "private": true,
   "scripts": {
     "dev": "vite",

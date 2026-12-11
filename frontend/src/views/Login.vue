@@ -2,8 +2,8 @@
   <div class="login-container">
     <div class="login-box">
       <div class="login-header">
-        <h1>医保核销系统</h1>
-        <p>Medical Insurance Reimbursement System</p>
+        <h1>ai-billing</h1>
+        <p>AI Usage &amp; Cost Governance Platform</p>
       </div>
 
       <el-form
