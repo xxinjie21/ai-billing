@@ -29,7 +29,7 @@ public class AiBillingProperties {
     /** 按模型名配置的单价。 */
     private Map<String, Price> models = new LinkedHashMap<>();
 
-    /** 取某模型的单价：优先精确匹配，其次模糊匹配（如 gpt-4o-mini → gpt-4o），最后兜底。 */
+    /** 取某模型的单价：精确 → 去分隔符归一化 → 前缀 → 兜底。 */
     public Price priceOf(String model) {
         if (model == null || model.isBlank()) {
             return defaultPrice;
@@ -37,6 +37,14 @@ public class AiBillingProperties {
         Price exact = models.get(model);
         if (exact != null) {
             return exact;
+        }
+        // Spring Boot 绑定 Map<String, POJO> 时会把 key 里的连字符去掉（gpt-4o -> gpt4o），
+        // 所以先做一次「只保留字母数字」的归一化匹配，再退回前缀匹配。
+        String normalized = model.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
+        for (Map.Entry<String, Price> entry : models.entrySet()) {
+            if (entry.getKey().replaceAll("[^A-Za-z0-9]", "").equalsIgnoreCase(normalized)) {
+                return entry.getValue();
+            }
         }
         // 版本后缀（gpt-4o-2024-08-06）按前缀归到同名模型，避免每换一次版本就补一条配置
         for (Map.Entry<String, Price> entry : models.entrySet()) {

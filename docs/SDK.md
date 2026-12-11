@@ -80,11 +80,14 @@ Python / Node / Go 调用方都能用这条路。
 ```yaml
 ai:
   billing:
-    pricing:
-      models:
-        gpt-4o:
-          prompt: 0.0175      # 每 1000 输入 token 的元价
-          completion: 0.0700  # 每 1000 输出 token 的元价
+    # 注意：前缀已是 ai.billing，所以单价直接挂在其下（不多了套一层 pricing）
+    default-price:
+      prompt: 0.0100      # 每 1000 输入 token 的元价
+      completion: 0.0300  # 每 1000 输出 token 的元价
+    models:
+      gpt-4o:
+        prompt: 0.0175
+        completion: 0.0700
 ```
 
 - 没配置的模型 → 走 `default` 单价
