@@ -11,7 +11,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - ./insurance/docs/int.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./ai-billing/docs/int.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ai_billing_mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p123456"]

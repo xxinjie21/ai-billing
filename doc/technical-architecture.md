@@ -436,7 +436,7 @@ try {
 | 批次拨付 | `PayServiceImpl.java` | `lock:pay:batch:{batchId}` | `idempotent:pay:batch:{batchId}` | `pay.uk_batch_id` |
 | 拒绝拨付 | `PayServiceImpl.java` | `lock:pay:batch:{batchId}` | `idempotent:pay:reject:{batchId}` | — |
 
-> 完整源码见 `insurance/src/main/java/com/xxj/aibilling/service/impl/` 目录下对应文件。
+> 完整源码见 `ai-billing/src/main/java/com/xxj/aibilling/service/impl/` 目录下对应文件。
 
 #### 4.5.2 幂等标记写入时机
 
@@ -581,7 +581,7 @@ String roleStr = redisTemplate.opsForValue().get("login:role:" + userId);
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**代码位置**：[`SettleServiceImpl.java:168-332`](../insurance/src/main/java/com/xxj/aibilling/service/impl/SettleServiceImpl.java#L168)
+**代码位置**：[`SettleServiceImpl.java:168-332`](../ai-billing/src/main/java/com/xxj/aibilling/service/impl/SettleServiceImpl.java#L168)
 
 #### 5.2.2 报销规则表 (reimburse_rule)
 
@@ -990,11 +990,11 @@ MqMessageSender.sendAfterCommit()
 
 | 文件 | 说明 |
 |------|------|
-| [`RabbitMQConfig.java`](../insurance/src/main/java/com/xxj/aibilling/common/config/RabbitMQConfig.java) | 交换机/队列/DLX声明 |
-| [`MqMessageSender.java`](../insurance/src/main/java/com/xxj/aibilling/common/mq/MqMessageSender.java) | 消息发送（outbox+Confirm） |
-| [`MqIdempotentHelper.java`](../insurance/src/main/java/com/xxj/aibilling/common/mq/MqIdempotentHelper.java) | Redisson幂等去重 |
-| [`MqConsumers.java`](../insurance/src/main/java/com/xxj/aibilling/common/mq/MqConsumers.java) | 手动ACK消费 |
-| [`MqRetryJob.java`](../insurance/src/main/java/com/xxj/aibilling/common/mq/MqRetryJob.java) | @Scheduled兜底补偿 |
+| [`RabbitMQConfig.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/config/RabbitMQConfig.java) | 交换机/队列/DLX声明 |
+| [`MqMessageSender.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/mq/MqMessageSender.java) | 消息发送（outbox+Confirm） |
+| [`MqIdempotentHelper.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/mq/MqIdempotentHelper.java) | Redisson幂等去重 |
+| [`MqConsumers.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/mq/MqConsumers.java) | 手动ACK消费 |
+| [`MqRetryJob.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/mq/MqRetryJob.java) | @Scheduled兜底补偿 |
 
 ---
 

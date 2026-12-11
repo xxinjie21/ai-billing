@@ -97,7 +97,7 @@ npm install
 ## 项目结构说明
 
 ```
-insurance/
+ai-billing/
 ├── src/                    # 后端代码
 │   ├── controller/        # Controller 层
 │   ├── service/           # Service 层

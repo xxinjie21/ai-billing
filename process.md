@@ -34,7 +34,7 @@
 
 | 层级 | 文件 | 改动 |
 |------|------|------|
-| DDL | `insurance/docs/int.sql` | hospital +level +agreement_expire；user +insurance_type +insurance_no +insurance_city +personal_account_balance；visit +dept +doctor_name；settle +pooling_pay +account_pay +cash_pay；fee +insurance_code +specification +usage_method；同步更新所有测试数据 |
+| DDL | `ai-billing/docs/int.sql` | hospital +level +agreement_expire；user +insurance_type +insurance_no +insurance_city +personal_account_balance；visit +dept +doctor_name；settle +pooling_pay +account_pay +cash_pay；fee +insurance_code +specification +usage_method；同步更新所有测试数据 |
 | PO | `domain/po/Hospital.java` | +level(Integer) +agreementExpire(LocalDate) |
 | PO | `domain/po/User.java` | +insuranceType +insuranceNo +insuranceCity +personalAccountBalance |
 | PO | `domain/po/Visit.java` | +dept +doctorName |
@@ -78,7 +78,7 @@
 
 | 层级 | 文件 | 改动 |
 |------|------|------|
-| DDL | `insurance/docs/int.sql` | 新增 `reimburse_rule` 表 + 24条种子数据（职工/居民×6等级×门诊/住院）；新增 `year_accumulate` 表(uk: user_id+year) |
+| DDL | `ai-billing/docs/int.sql` | 新增 `reimburse_rule` 表 + 24条种子数据（职工/居民×6等级×门诊/住院）；新增 `year_accumulate` 表(uk: user_id+year) |
 | PO | `domain/po/ReimburseRule.java` | **新增**：insuranceType/hospitalLevel/visitType/deductible/reimburseRatio/annualCap/categoryBSelfRatio |
 | PO | `domain/po/YearAccumulate.java` | **新增**：userId/year/deductibleUsed/poolingTotal |
 | Mapper | `mapper/ReimburseRuleMapper.java` | **新增** |
@@ -108,7 +108,7 @@
 
 | 层级 | 文件 | 改动 |
 |------|------|------|
-| DDL | `insurance/docs/int.sql` | 新增 `drug_catalog` 表(12条种子数据) + `treatment_catalog` 表(16条) + `consumable_catalog` 表(6条) |
+| DDL | `ai-billing/docs/int.sql` | 新增 `drug_catalog` 表(12条种子数据) + `treatment_catalog` 表(16条) + `consumable_catalog` 表(6条) |
 | PO | `domain/po/DrugCatalog.java` | **新增**：code/name/specification/manufacturer/category/selfPayRatio/remark |
 | PO | `domain/po/TreatmentCatalog.java` | **新增**：code/name/projectType/category/unitPriceCap/remark |
 | PO | `domain/po/ConsumableCatalog.java` | **新增**：code/name/specification/category/limitAmount/remark |

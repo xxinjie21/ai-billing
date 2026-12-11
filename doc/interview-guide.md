@@ -123,7 +123,7 @@ Step 2 — 批量加载：缓存命中直接入 Map，未命中的 ID 聚合后�
 Step 3 — Map 映射：组装 VO 时按 ID 从 Map 取值 O(1)
 ```
 
-- **代码位置**：[SettleServiceImpl.enrichSettleVOList()](insurance/src/main/java/com/xxj/aibilling/service/impl/SettleServiceImpl.java#L426-L568)
+- **代码位置**：[SettleServiceImpl.enrichSettleVOList()](ai-billing/src/main/java/com/xxj/aibilling/service/impl/SettleServiceImpl.java#L426-L568)
 - **效果**：SQL 从 O(N)（3N+1 次）降至常数级（3 条 IN 查询 + N 次缓存命中）
 
 ### 2.3 Redis 相关
@@ -259,7 +259,7 @@ if (result != null && result.getSuccess()) {
 3. **医疗救助**：困难群体额外70%报销，上限1万
 4. **患者自付**：个人账户优先 → 不足部分现金
 
-规则由 `reimburse_rule` 表配置（24条，覆盖职工/居民×6等级×门诊/住院），代码位置 [`SettleServiceImpl.java:168-320`](../insurance/src/main/java/com/xxj/aibilling/service/impl/SettleServiceImpl.java#L168)
+规则由 `reimburse_rule` 表配置（24条，覆盖职工/居民×6等级×门诊/住院），代码位置 [`SettleServiceImpl.java:168-320`](../ai-billing/src/main/java/com/xxj/aibilling/service/impl/SettleServiceImpl.java#L168)
 
 #### Q: 结算金额计算为什么用 BigDecimal？
 
@@ -364,7 +364,7 @@ try {
 4. **失败重试**：重试3次→basicNack→死信队列(DLX)，@Scheduled 5分钟扫描补推
 5. **队列隔离**：4个队列分业务路由(门诊/异地/对账/通知)
 
-**代码文件**：[`MqMessageSender.java`](../insurance/src/main/java/com/xxj/aibilling/common/mq/MqMessageSender.java) / [`MqConsumers.java`](../insurance/src/main/java/com/xxj/aibilling/common/mq/MqConsumers.java) / [`MqRetryJob.java`](../insurance/src/main/java/com/xxj/aibilling/common/mq/MqRetryJob.java)
+**代码文件**：[`MqMessageSender.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/mq/MqMessageSender.java) / [`MqConsumers.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/mq/MqConsumers.java) / [`MqRetryJob.java`](../ai-billing/src/main/java/com/xxj/aibilling/common/mq/MqRetryJob.java)
 
 #### Q: 如何保证消息不丢失？
 

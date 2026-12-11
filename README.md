@@ -137,12 +137,12 @@ cd insurance
 ### 3. 初始化数据库
 
 ```bash
-mysql -u root -p ai_billing < insurance/docs/int.sql
+mysql -u root -p ai_billing < ai-billing/docs/int.sql
 ```
 
 ### 4. 修改配置
 
-编辑 `insurance/src/main/resources/application.yml`：
+编辑 `ai-billing/src/main/resources/application.yml`：
 
 ```yaml
 spring:
@@ -365,7 +365,7 @@ npm run dev
 ## 项目结构
 
 ```
-insurance/
+ai-billing/
 ├── doc/                               # 文档
 │   ├── api-test-cases.md              # API 测试案例
 │   ├── interview-guide.md             # 面试复习指南
@@ -382,7 +382,7 @@ insurance/
 │   │   │   └── medical/              # 4 个医保局视图
 │   │   └── utils/                    # Axios 封装、格式化、分页
 │   └── package.json                  # Vue 3.4 + Element Plus 2.5 + Pinia 2.1
-├── insurance/                         # Spring Boot 后端
+├── ai-billing/                         # Spring Boot 后端
 │   ├── docs/int.sql                  # 27 张表建表 + 种子数据
 │   └── src/main/java/com/xxj/aibilling/
 │       ├── AiBillingApplication.java  # @EnableScheduling
