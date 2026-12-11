@@ -27,4 +27,9 @@ public interface IQuotaService {
      * 释放预扣：used 减去对应金额，写 release 流水（幂等）。
      */
     Result release(QuotaReleaseRequest req);
+
+    /**
+     * 查询额度列表，可按 scopeType / period 过滤（管理页展示用）。
+     */
+    Result list(String scopeType, String period);
 }

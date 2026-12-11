@@ -32,7 +32,7 @@
         <el-aside :width="asideWidth">
           <el-menu
             :default-active="activeMenu"
-            background-color="#001529"
+            background-color="#2f4639"
             text-color="rgba(255, 255, 255, 0.65)"
             active-text-color="#fff"
             :collapse="isCollapse"
@@ -80,9 +80,12 @@ interface MenuItem {
   children?: MenuItem[]
 }
 
-// 当前只保留首页；用量/额度/看板页面将在后续阶段补充
+// 导航菜单：首页 + AI 成本治理三页
 const menuItems = computed<MenuItem[]>(() => [
   { path: '/home', title: '首页', icon: 'HomeFilled' },
+  { path: '/billing/usage', title: '用量上报', icon: 'Upload' },
+  { path: '/billing/quota', title: '额度管理', icon: 'Wallet' },
+  { path: '/billing/dashboard', title: '用量看板', icon: 'DataAnalysis' },
 ])
 
 const getRoleType = (role: number) => {
@@ -197,7 +200,7 @@ onUnmounted(() => {
 }
 
 .el-aside {
-  background: #001529;
+  background: #2f4639;
   transition: width 0.3s;
   overflow-x: hidden;
 

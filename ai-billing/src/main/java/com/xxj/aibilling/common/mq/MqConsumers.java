@@ -23,22 +23,22 @@ public class MqConsumers {
 
     private final MqIdempotentHelper idempotentHelper;
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_OUTPATIENT)
+    @RabbitListener(queues = RabbitMQConfig.QUEUE_OUTPATIENT, autoStartup = "${mq.consumer.auto-startup:false}")
     public void onOutpatientSettle(Message message, Channel channel) throws IOException {
         processMessage(message, channel, "门诊结算归档");
     }
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_REMOTE)
+    @RabbitListener(queues = RabbitMQConfig.QUEUE_REMOTE, autoStartup = "${mq.consumer.auto-startup:false}")
     public void onRemoteSettle(Message message, Channel channel) throws IOException {
         processMessage(message, channel, "异地结算归档");
     }
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_RECONCILE)
+    @RabbitListener(queues = RabbitMQConfig.QUEUE_RECONCILE, autoStartup = "${mq.consumer.auto-startup:false}")
     public void onReconcile(Message message, Channel channel) throws IOException {
         processMessage(message, channel, "批量对账");
     }
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_NOTIFY)
+    @RabbitListener(queues = RabbitMQConfig.QUEUE_NOTIFY, autoStartup = "${mq.consumer.auto-startup:false}")
     public void onNotify(Message message, Channel channel) throws IOException {
         processMessage(message, channel, "审核通知");
     }

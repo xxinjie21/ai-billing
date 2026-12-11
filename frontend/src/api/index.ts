@@ -8,3 +8,21 @@ export const USER_API = {
   LOGOUT: '/user/loginout',
   SEARCH: '/user/search',
 }
+
+// AI 用量上报 API
+export const USAGE_API = {
+  REPORT: '/usage/report',
+}
+
+// AI 额度三段式 API
+export const QUOTA_API = {
+  RESERVE: '/quota/reserve',
+  COMMIT: '/quota/commit',
+  RELEASE: '/quota/release',
+  LIST: '/quota/list',
+}
+
+// 统计 API
+export const STATS_API = {
+  USAGE: '/stats/usage',
+}

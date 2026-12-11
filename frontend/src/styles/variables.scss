@@ -1,24 +1,25 @@
 // 全局样式变量
+// 配色对齐 tcm-ehr 前端的中式主题：墨绿 / 赭石 / 宣纸（D:\javaproject\tcm-ehr-suite-v2\core-ehr\frontend\src\styles\theme.css）
 
 // 主题色
-$primary-color: #4a5acd;
-$success-color: #389e0d;
-$warning-color: #d48806;
-$danger-color: #f5222d;
-$info-color: #1890ff;
+$primary-color: #2f4639;   // 墨绿（主色）
+$success-color: #3a7d44;   // 成功
+$warning-color: #96714f;   // 赭石
+$danger-color: #a04335;    // 警示
+$info-color: #6b6558;      // 次文本
 
 // 文字颜色
-$text-primary: #1a1a1a;
-$text-regular: #333;
-$text-secondary: #666;
-$text-placeholder: #999;
+$text-primary: #33322e;    // 主文本
+$text-regular: #4a4438;
+$text-secondary: #6b6558;  // 次文本（AA 达标）
+$text-placeholder: #8a8578;
 
 // 边框颜色
-$border-color: #e8e8e8;
-$border-light: #f0f0f0;
+$border-color: #ddd7c9;    // 边框线（宣纸系）
+$border-light: #efebe1;
 
 // 背景色
-$bg-color: #f0f2f5;
+$bg-color: #f5f3ed;        // 宣纸（页面背景）
 $bg-white: #ffffff;
 
 // 尺寸
@@ -32,13 +33,13 @@ $border-radius-base: 8px;
 $border-radius-large: 12px;
 
 // 阴影
-$shadow-light: 0 2px 8px rgba(0, 0, 0, 0.08);
-$shadow-base: 0 4px 12px rgba(0, 0, 0, 0.12);
-$shadow-dark: 0 8px 24px rgba(0, 0, 0, 0.16);
+$shadow-light: 0 2px 8px rgba(47, 70, 57, 0.08);
+$shadow-base: 0 4px 12px rgba(47, 70, 57, 0.12);
+$shadow-dark: 0 8px 24px rgba(47, 70, 57, 0.16);
 
-// 间距
+// 间距（与 tcm 的 --sp-1..5 对齐）
 $spacing-xs: 4px;
 $spacing-sm: 8px;
-$spacing-md: 16px;
-$spacing-lg: 24px;
-$spacing-xl: 32px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 24px;

@@ -26,6 +26,24 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/Home.vue'),
         meta: { title: '首页', requiresAuth: true },
       },
+      {
+        path: 'billing/usage',
+        name: 'BillingUsage',
+        component: () => import('@/views/billing/Usage.vue'),
+        meta: { title: '用量上报', requiresAuth: true },
+      },
+      {
+        path: 'billing/quota',
+        name: 'BillingQuota',
+        component: () => import('@/views/billing/Quota.vue'),
+        meta: { title: '额度管理', requiresAuth: true },
+      },
+      {
+        path: 'billing/dashboard',
+        name: 'BillingDashboard',
+        component: () => import('@/views/billing/Dashboard.vue'),
+        meta: { title: '用量看板', requiresAuth: true },
+      },
     ],
   },
   // 404 兜底路由

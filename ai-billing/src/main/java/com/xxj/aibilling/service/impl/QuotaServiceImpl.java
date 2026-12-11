@@ -115,6 +115,19 @@ public class QuotaServiceImpl implements IQuotaService {
 
     // ---------- 内部辅助 ----------
 
+    @Override
+    public Result list(String scopeType, String period) {
+        LambdaQueryWrapper<AiQuota> qw = Wrappers.<AiQuota>lambdaQuery();
+        if (scopeType != null && !scopeType.isBlank()) {
+            qw.eq(AiQuota::getScopeType, scopeType);
+        }
+        if (period != null && !period.isBlank()) {
+            qw.eq(AiQuota::getPeriod, period);
+        }
+        qw.orderByDesc(AiQuota::getId);
+        return Result.ok(aiQuotaMapper.selectList(qw));
+    }
+
     /** 按 (scopeType, scopeId, period) 查额度行；查不到返回 null */
     private AiQuota findQuota(String scopeType, String scopeId, String period) {
         return aiQuotaMapper.selectOne(Wrappers.<AiQuota>lambdaQuery()
