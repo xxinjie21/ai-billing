@@ -26,7 +26,7 @@ public class MvcConfig implements WebMvcConfigurer {
                 .allowedOriginPatterns(
                         "http://localhost:*",      // 开发环境
                         "http://127.0.0.1:*"       // 开发环境
-                        // 生产环境需要添加实际域名，如 "https://insurance.example.com"
+                        // 生产环境需要添加实际域名，如 "https://ai-billing.example.com"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
