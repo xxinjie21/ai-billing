@@ -21,7 +21,6 @@ public class QuotaReleaseRequest {
     @NotBlank(message = "period 不能为空")
     private String period;
 
-    // getters / setters
     public String getRequestId() { return requestId; }
     public void setRequestId(String requestId) { this.requestId = requestId; }
     public String getScopeType() { return scopeType; }

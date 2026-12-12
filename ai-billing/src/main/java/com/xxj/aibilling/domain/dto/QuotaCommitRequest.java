@@ -11,7 +11,6 @@ public class QuotaCommitRequest {
     @NotBlank(message = "requestId 不能为空")
     private String requestId;
 
-    // getters / setters
     public String getRequestId() { return requestId; }
     public void setRequestId(String requestId) { this.requestId = requestId; }
 }

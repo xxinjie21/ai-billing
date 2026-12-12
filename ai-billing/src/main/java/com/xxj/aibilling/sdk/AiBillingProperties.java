@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -67,10 +68,10 @@ public class AiBillingProperties {
         Price price = priceOf(model);
         BigDecimal promptCost = price.getPrompt()
                 .multiply(BigDecimal.valueOf(Math.max(promptTokens, 0)))
-                .divide(BigDecimal.valueOf(1000), 6, java.math.RoundingMode.HALF_UP);
+                .divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
         BigDecimal completionCost = price.getCompletion()
                 .multiply(BigDecimal.valueOf(Math.max(completionTokens, 0)))
-                .divide(BigDecimal.valueOf(1000), 6, java.math.RoundingMode.HALF_UP);
+                .divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
         return promptCost.add(completionCost);
     }
 

@@ -6,6 +6,7 @@ import com.xxj.aibilling.domain.po.MqOutbox;
 import com.xxj.aibilling.mapper.MqOutboxMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -42,7 +43,7 @@ public class MqRetryJob {
                 outbox.setPayload(updatedPayload);
 
                 rabbitTemplate.convertAndSend(outbox.getExchange(), outbox.getRoutingKey(),
-                        body, new org.springframework.amqp.rabbit.connection.CorrelationData(outbox.getMessageId()));
+                        body, new CorrelationData(outbox.getMessageId()));
                 outbox.setStatus(1);
                 outbox.setRetryCount(outbox.getRetryCount() + 1);
                 outbox.setErrorMsg(null);

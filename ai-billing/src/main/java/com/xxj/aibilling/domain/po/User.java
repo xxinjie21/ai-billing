@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.io.Serializable;
 import lombok.Data;
@@ -60,7 +61,7 @@ public class User implements Serializable {
     /**
      * 医保个人账户余额(仅职工参保患者)
      */
-    private java.math.BigDecimal personalAccountBalance;
+    private BigDecimal personalAccountBalance;
 
     /** 医疗救助标记：0-否 1-是(低保/特困) */
     private Integer medicalAssistance;

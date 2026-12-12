@@ -42,7 +42,6 @@ public class UsageReportRequest {
     @DecimalMin(value = "0.0", inclusive = true, message = "cost 不能小于 0")
     private BigDecimal cost;
 
-    // getters / setters
     public String getRequestId() { return requestId; }
     public void setRequestId(String requestId) { this.requestId = requestId; }
     public String getDeptId() { return deptId; }

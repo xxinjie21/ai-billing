@@ -13,6 +13,7 @@ import com.xxj.aibilling.mapper.AiQuotaMapper;
 import com.xxj.aibilling.service.IQuotaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -164,7 +165,7 @@ public class QuotaServiceImpl implements IQuotaService {
         ledger.setCreatedAt(LocalDateTime.now());
         try {
             aiQuotaLedgerMapper.insert(ledger);
-        } catch (org.springframework.dao.DuplicateKeyException e) {
+        } catch (DuplicateKeyException e) {
             // 并发下同 (requestId, changeType) 只允许一行；撞索引即重复请求
             log.warn("流水重复写入被唯一索引拦截：requestId={}，changeType={}", requestId, changeType);
             throw e;

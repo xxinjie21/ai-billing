@@ -24,4 +24,16 @@ public class OperationLog implements Serializable {
     private String result;
     private Long durationMs;
     private LocalDateTime createTime;
+
+    /**
+     * 供切面创建空日志实体：切面里注解与本实体同名，Java 不能同时 import 两个同名类型。
+     *
+     * <p>⚠️ 必须走本工厂而不是在切面里写完全限定名，否则同类名冲突会让调用方退回到冗长的
+     * 全限定引用，后续重构漏改。</p>
+     *
+     * @return 空日志实体，字段由调用方填充
+     */
+    public static OperationLog newLog() {
+        return new OperationLog();
+    }
 }

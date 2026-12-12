@@ -30,7 +30,6 @@ public class QuotaReserveRequest {
     @DecimalMin(value = "0.0", inclusive = false, message = "amount 必须大于 0")
     private BigDecimal amount;
 
-    // getters / setters
     public String getRequestId() { return requestId; }
     public void setRequestId(String requestId) { this.requestId = requestId; }
     public String getScopeType() { return scopeType; }
