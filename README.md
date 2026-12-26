@@ -177,8 +177,6 @@ flowchart LR
 
 演示数据脚本 [`ai-billing/docs/ai_billing_demo_data.sql`](ai-billing/docs/ai_billing_demo_data.sql) 会插入一个管理员账号（手机号 `13900000000`，`role=4`）、3 条额度与 6 条日聚合记录及 3 条明细。**注意**：脚本注释写的密码是 `admin123`，但脚本内 BCrypt 哈希与该密码并不匹配，直接导入后无法用该密码登录，需自行生成 BCrypt 哈希替换或走注册接口创建账号。
 
-> `ai-billing/docs/int.sql` 是遗留的旧库脚本，`ai_billing_schema.sql` 才是当前系统的建表脚本。
-
 ## API 接口
 
 路径以对外暴露的 `/api` 前缀列出；由于 `ApiPrefixFilter` 会剥离前缀，不带 `/api` 的同名路径同样可用。
@@ -280,6 +278,8 @@ npm run dev       # http://localhost:3000，/api 代理到 http://localhost:8080
 npm run build     # 产物输出到 frontend/dist
 ```
 
+后端 `ai-billing/src/main/resources/static/` 内已提交一份与当前前端源码一致的构建产物，供后端同源托管；前端源码改动后需重新 `npm run build` 并把 `frontend/dist` 内容同步到该目录。
+
 ### 5. 验证接口
 
 ```bash
@@ -304,13 +304,12 @@ curl "http://localhost:8080/api/stats/usage?groupBy=dept" -H "token: <token>"
 
 ### 关于 Docker Compose
 
-仓库内的 `docker-compose.yml` 与 `docker-compose.standalone.yml` **当前不是可用的启动路径**，请勿直接使用：
+仓库提供两份 Compose 配置：
 
-- `docker-compose.yml` 的构建上下文写的是 `./insurance`（目录不存在），镜像构建会失败；
-- `ai-billing/Dockerfile` 使用 `eclipse-temurin:17` 构建与运行，而 `pom.xml` 指定 Java 21；
-- `docker-compose.standalone.yml` 将旧脚本 `ai-billing/docs/int.sql` 挂载为 MySQL 初始化脚本，而非 `ai_billing_schema.sql`。
+- `docker-compose.yml`：应用镜像由 `./ai-billing` 上下文构建，复用宿主机上的 MySQL / Redis / RabbitMQ（通过 `host.docker.internal` 访问）。
+- `docker-compose.standalone.yml`：在前者基础上自带 MySQL 8.0、Redis 7、RabbitMQ 3；MySQL 库名由 `MYSQL_DATABASE=ai_billing` 提供，初始化挂载 `ai-billing/docs/ai_billing_schema.sql` 建表。
 
-在上面这些问题修复前，请使用前文本机 / Docker 手动方式启动。CI 配置（`.github/workflows/ci.yml`）同样直接用 `docker run mysql:8.0` 与 `redis:7 --requirepass 123456` 准备中间件。
+`ai-billing/Dockerfile` 为多阶段构建，构建与运行镜像均为 Temurin 21，与 `pom.xml` 的 Java 21 一致。CI 配置（`.github/workflows/ci.yml`）直接用 `docker run mysql:8.0` 与 `redis:7 --requirepass 123456` 准备中间件。
 
 ## 测试
 
@@ -373,10 +372,8 @@ $env:JAVA_HOME = 'F:\jdk21'
 - **日聚合维度有限**：`ai_usage_daily` 只按 `(stat_date, dept_id, feature)` 聚合，没有用户、模型维度；日期取 JVM 的 `LocalDate.now()`，依赖服务器时区；统计接口没有日期区间或租户过滤参数，始终返回全量分组结果。
 - **`alert_log` 仅建表**：没有告警规则计算、阈值触发或查询接口。
 - **MQ Outbox 未接入计费主链路**：`mq_outbox`、发送器、补推任务与消费者框架均在，但没有业务代码调用发送或依赖消费；消费者默认不启动，`MqMessageSender` 中仍有非计费业务的发送方法签名。
-- **建表方式为手动 SQL**：未引入 Flyway 等迁移工具，结构变更需要手动维护 `ai_billing_schema.sql` 与线上库；`docs/int.sql` 为遗留脚本，与当前表结构不一致。
+- **建表方式为手动 SQL**：未引入 Flyway 等迁移工具，结构变更需要手动维护 `ai_billing_schema.sql` 与线上库。
 - **演示数据密码不可用**：`ai_billing_demo_data.sql` 中管理员哈希与注释所称的 `admin123` 不匹配。
-- **Docker / Compose 不可直接使用**：见上文「关于 Docker Compose」；`Dockerfile` 基础镜像为 JDK 17，与 Java 21 要求不符。
-- **后端内嵌静态页陈旧**：`ai-billing/src/main/resources/static/` 里仍是旧前端构建产物（`index.html` 标题为「医保核销系统」），与 `frontend/` 当前源码不同步；开发请用 `npm run dev`，后端同源部署需自行把 `frontend/dist` 同步到 `static` 或由网关托管。
 - **集成测试依赖共享容器**：`application-test.yml` 写死 `localhost:3306` / `localhost:6379` 及 `123456` 密码，需要本机已有同参数 MySQL、Redis 并预先建表；未启动中间件时这 4 个类会失败。
 - **CORS 仅限本地**：`MvcConfig` 只允许 `http://localhost:*` 与 `http://127.0.0.1:*`，生产部署需自行补充域名或走同源反向代理。
 - **`user` 表字段与角色保留旧业务语义**：如 `insurance_type`、`personal_account_balance` 等字段仍在表结构与注册逻辑中，但与计费治理无关；新系统的角色未做细分。
@@ -388,11 +385,10 @@ ai-billing/
 ├── ai-billing/                          # Spring Boot 后端（Maven Wrapper 在此目录）
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
-│   ├── Dockerfile                       # 多阶段构建（基础镜像 JDK 17，见已知限制）
+│   ├── Dockerfile                       # 多阶段构建（Temurin 21）
 │   ├── docs/
 │   │   ├── ai_billing_schema.sql        # 5 张治理表 + 3 张基础设施表
-│   │   ├── ai_billing_demo_data.sql     # 演示数据
-│   │   └── int.sql                      # 遗留旧库脚本（当前流程不使用）
+│   │   └── ai_billing_demo_data.sql     # 演示数据
 │   └── src/
 │       ├── main/java/com/xxj/aibilling/
 │       │   ├── AiBillingApplication.java
@@ -404,7 +400,7 @@ ai-billing/
 │       │   └── service/                 # 接口 + impl
 │       ├── main/resources/
 │       │   ├── application.yml
-│       │   └── static/                  # 旧前端构建产物（未同步）
+│       │   └── static/                  # 已提交的前端构建产物（由 frontend/dist 同步）
 │       └── test/
 │           ├── java/com/xxj/aibilling/  # 15 个单测/切片类 + 4 个集成测试类
 │           └── resources/application-test.yml
@@ -418,8 +414,8 @@ ai-billing/
 │       └── views/billing/               # Usage.vue / Quota.vue / Dashboard.vue
 ├── docs/SDK.md                          # SDK 三种接入方式说明
 ├── .env.example                         # 环境变量示例
-├── docker-compose.yml                   # 复用宿主机中间件（构建上下文失效，见已知限制）
-├── docker-compose.standalone.yml        # 自带 MySQL/Redis/RabbitMQ（挂载旧脚本）
+├── docker-compose.yml                   # 复用宿主机中间件，应用镜像由 ./ai-billing 构建
+├── docker-compose.standalone.yml        # 自带 MySQL/Redis/RabbitMQ，初始化挂载 schema.sql
 ├── .github/workflows/ci.yml             # 后端测试（MySQL + Redis）+ 前端构建
 ├── LICENSE                              # MIT
 └── README.md
