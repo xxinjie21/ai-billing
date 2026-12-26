@@ -27,7 +27,9 @@ jobs:
         run: |
           docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql:8.0
           for i in $(seq 1 60); do
-            docker exec mysql mysqladmin ping -h localhost -uroot -p123456 --silent && break
+            if docker exec mysql mysql -uroot -p123456 -e "SELECT 1" >/dev/null 2>&1; then
+              break
+            fi
             sleep 2
           done
           docker exec mysql mysql -uroot -p123456 -e "CREATE DATABASE IF NOT EXISTS ai_billing DEFAULT CHARACTER SET utf8mb4;"
