@@ -107,6 +107,8 @@ $env:JAVA_HOME='F:\jdk21'
 .\mvnw.cmd test
 ```
 
+纯单测 / MockMvc 切片测试不依赖 MySQL/Redis：覆盖用量/额度/统计/用户服务、5 个控制器、`UserInfoInterceptor` 鉴权与 `ApiPrefixFilter`、`AiBillingProperties` 计价、`AiUsageCollector` 及 `@AiMetered` 切面；上述 3 个验收集成测试与 `AiBillingPropertiesBindingTest` 仍需本机中间件或 CI 容器。
+
 ## 项目结构
 
 ```

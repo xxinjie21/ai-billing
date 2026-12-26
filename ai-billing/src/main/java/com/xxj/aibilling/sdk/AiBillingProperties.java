@@ -47,13 +47,18 @@ public class AiBillingProperties {
                 return entry.getValue();
             }
         }
-        // 版本后缀（gpt-4o-2024-08-06）按前缀归到同名模型，避免每换一次版本就补一条配置
+        // 版本后缀（gpt-4o-2024-08-06）按前缀归到对应模型，取最长匹配的 key，
+        // 避免同时配置 gpt-4o 与 gpt-4o-mini 时，子模型误用先出现的父模型单价
+        Price prefixMatch = null;
+        int longestKeyLength = -1;
         for (Map.Entry<String, Price> entry : models.entrySet()) {
-            if (model.startsWith(entry.getKey())) {
-                return entry.getValue();
+            String key = entry.getKey();
+            if (key != null && model.startsWith(key) && key.length() > longestKeyLength) {
+                longestKeyLength = key.length();
+                prefixMatch = entry.getValue();
             }
         }
-        return defaultPrice;
+        return prefixMatch != null ? prefixMatch : defaultPrice;
     }
 
     /**

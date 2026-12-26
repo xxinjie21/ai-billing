@@ -25,7 +25,7 @@ public class ApiPrefixFilter extends OncePerRequestFilter {
         String contextPath = request.getContextPath();
         String path = uri.substring(contextPath.length());
 
-        if (path.startsWith(API_PREFIX)) {
+        if (path.equals(API_PREFIX) || path.startsWith(API_PREFIX + "/")) {
             String strippedPath = path.substring(API_PREFIX.length());
             if (strippedPath.isEmpty()) {
                 strippedPath = "/";

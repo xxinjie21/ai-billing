@@ -29,7 +29,8 @@ public class StatsServiceImpl implements IStatsService {
     public Result stats(String groupBy) {
         String select;
         String groupColumn;
-        switch (groupBy) {
+        // groupBy 可能为 null（服务被直接调用时），统一走默认分支返回明确提示
+        switch (groupBy == null ? "" : groupBy) {
             case "day":
                 select = "stat_date, sum(calls) as calls, sum(tokens) as tokens, sum(cost) as cost";
                 groupColumn = "stat_date";

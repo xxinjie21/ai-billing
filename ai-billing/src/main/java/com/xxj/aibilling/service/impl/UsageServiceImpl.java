@@ -61,7 +61,8 @@ public class UsageServiceImpl implements IUsageService {
         }
 
         // upsert 日聚合：calls+1、tokens 累加、cost 累加（uk_daily 唯一索引保证行唯一）
-        Long tokens = Long.valueOf(req.getPromptTokens() + req.getCompletionTokens());
+        // 两个 token 数都是 int，先提升为 long 再相加，避免总数超过 int 上限时溢出
+        Long tokens = Long.valueOf((long) req.getPromptTokens() + req.getCompletionTokens());
         aiUsageDailyMapper.upsertDaily(LocalDate.now(), req.getDeptId(), req.getFeature(), tokens, cost);
 
         log.info("AI 用量上报成功，requestId={}，id={}，cost={}", req.getRequestId(), usage.getId(), cost);

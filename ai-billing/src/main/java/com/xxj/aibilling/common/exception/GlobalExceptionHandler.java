@@ -2,8 +2,11 @@ package com.xxj.aibilling.common.exception;
 
 import com.xxj.aibilling.common.domain.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -41,6 +44,27 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining("; "));
         log.warn("参数校验失败: {}", msg);
         return Result.fail(msg);
+    }
+
+    // 缺少必填查询参数（@RequestParam）
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public Result handleMissingParameter(MissingServletRequestParameterException e) {
+        log.warn("缺少请求参数: {}", e.getParameterName());
+        return Result.fail("缺少必填参数：" + e.getParameterName());
+    }
+
+    // 缺少必填请求头（@RequestHeader）
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public Result handleMissingHeader(MissingRequestHeaderException e) {
+        log.warn("缺少请求头: {}", e.getHeaderName());
+        return Result.fail("缺少必填请求头：" + e.getHeaderName());
+    }
+
+    // 请求体无法解析（非法 JSON / 字段类型不匹配）
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public Result handleNotReadable(HttpMessageNotReadableException e) {
+        log.warn("请求体解析失败: {}", e.getMessage());
+        return Result.fail("请求体格式错误");
     }
 
     // 兜底处理未捕获异常
