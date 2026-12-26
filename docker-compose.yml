@@ -6,7 +6,7 @@
 # 用法：docker compose up -d --build
 services:
   app:
-    build: ./insurance
+    build: ./ai-billing
     image: ai-billing:latest
     container_name: ai-billing-app
     ports:

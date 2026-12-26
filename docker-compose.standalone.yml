@@ -8,10 +8,12 @@ services:
     image: mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "ai_billing"
     ports:
       - "3306:3306"
     volumes:
-      - ./ai-billing/docs/int.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      # schema.sql 只建表、不含 CREATE DATABASE / USE，库名由 MYSQL_DATABASE 提供
+      - ./ai-billing/docs/ai_billing_schema.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ai_billing_mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p123456"]
