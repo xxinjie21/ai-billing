@@ -2,6 +2,7 @@
 
 <div align="center">
 
+[![CI](https://github.com/xxinjie21/ai-billing/actions/workflows/ci.yml/badge.svg)](https://github.com/xxinjie21/ai-billing/actions/workflows/ci.yml)
 ![JDK](https://img.shields.io/badge/JDK-21-blue.svg?style=flat-square)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-brightgreen.svg?style=flat-square)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-blue.svg?style=flat-square)
@@ -11,6 +12,8 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)
 
 **AI 用量与成本治理台 · AI Usage & Cost Governance Platform**
+
+维护中 · 面向多项目、多科室共用大模型场景的用量计量、额度治理与成本看板
 
 </div>
 
